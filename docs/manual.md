@@ -76,6 +76,14 @@ The USB session reads flash twice, compares both reads, writes the backup pair t
 
 An interrupted write leaves the outgoing verified files in place. The operation never silently resumes against a reconnected device. If the instrument can boot, reconnect and select its profile again. If the unit cannot start, use M-Flasher or M-Flasher+ with the saved BIN/JSON pair and the instrument's supported recovery route. Some custom firmware cannot enter download mode or identify itself over MIDI. Such units require a supported recovery route before jukebox can manage them. Bench validation on both physical chip generations remains outstanding.
 
+## SMK-37
+
+An SMK-37 (Pro, Elite or MKE-P37) is read in download mode (with m-bootloader: hold SEQ REC while switching it on). jukebox knows it is an SMK-37 by its calibration record at `0xC1224`, m-bootloader's calibration copy at `0xFF000`, an SMK-37 m-bootloader, its own flash part `EB 60 14`, or SMK-37 firmware. The flash part alone never decides: SMK-37s also use the FM-1's parts. Each read is done twice and saved as `smk37/smk37-<time>-<sha>.bin` with a `.txt` report.
+
+SMK-37 profiles live in `records/` like the FM-1's, with `"board": "smk37"` in `device.json`. They're listed from download mode only. A record's saves are whole flash images.
+
+A write plan never changes the boot head (`0x0000-0x4000`), BTIF and USRTRIM (`0xC0000-0xC2000`), USR (`0xF4000-0xFE000`) or the last sectors (`0xFE000-0x100000`). An install writes the app area (`0x4000-0x9D000`) from a package for the keyboard's model and keeps settings and presets: stock firmware erases calibration when it finds the presets area blank. A restore writes everything else from that same unit's own save. Before writing, jukebox checks that the flash still matches what it read. It reads back every sector, then the whole chip.
+
 ## Building
 
 Use JDK 17, Android SDK Platform 35 and Build Tools 35.0.0. Open this directory in Android Studio, or run the included Gradle wrapper with the SDK configured.
